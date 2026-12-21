@@ -214,33 +214,17 @@ const db: Database = {
 // ─────────────────────────────────────────────────────────────────────────────
 
 const createId = (): string => {
-  // TODO:
-  // Generate and return a unique string ID.
-  //
-  // Hint:
-  // You can use Date.now() + a random value.
+
   return `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
 };
 
 const getCurrentDate = (): string => {
-  // TODO:
-  // Return the current date/time in ISO format.
   return new Date().toISOString();
 };
 
 const makeToken = (userId: string): string => {
-  // TODO:
-  // Create a mock authentication token.
-  //
-  // Token payload must contain:
-  // - userId
-  // - expiration time
-  //
-  // Token should expire after 24 hours.
-  //
-  // Hint:
-  // Use JSON.stringify() and btoa().
-  const payload : TokenPayload = {
+
+  const payload: TokenPayload = {
     userId,
     exp: Date.now() + 24 * 60 * 60 * 1000,
   };
@@ -248,11 +232,7 @@ const makeToken = (userId: string): string => {
 };
 
 const getPublicUser = (user: User): PublicUser => {
-  // TODO:
-  // Convert User into PublicUser.
-  //
-  // IMPORTANT:
-  // Never expose the user's password.
+
   return {
     id: user.id,
     name: user.name,
@@ -261,20 +241,7 @@ const getPublicUser = (user: User): PublicUser => {
 };
 
 const getUser = (request: Request): User | null => {
-  // TODO:
-  // Extract the currently authenticated user.
-  //
-  // Steps:
-  // 1. Read the Authorization header.
-  // 2. Extract the Bearer token.
-  // 3. Decode the token.
-  // 4. Validate that userId exists.
-  // 5. Check token expiration.
-  // 6. Find the user in db.users.
-  // 7. Return null for invalid authentication.
-  //
-  // IMPORTANT:
-  // Invalid tokens must not crash the application.
+
   try {
     const authHeader = request.headers.get('Authorization');
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -292,17 +259,13 @@ const getUser = (request: Request): User | null => {
     }
 
     const user = db.users.find((u) => u.id === decoded.userId);
+    return user || null;
+  } catch {
     return null;
   }
 };
 
 const unauthorized = () => {
-  // TODO:
-  // Return JSON:
-  //
-  // { error: 'unauthorized' }
-  //
-  // HTTP status: 401
 
   return HttpResponse.json(
     { error: 'unauthorized' },
@@ -311,12 +274,6 @@ const unauthorized = () => {
 };
 
 const notFound = () => {
-  // TODO:
-  // Return JSON:
-  //
-  // { error: 'not found' }
-  //
-  // HTTP status: 404
 
   return HttpResponse.json(
     { error: 'not found' },
@@ -325,12 +282,6 @@ const notFound = () => {
 };
 
 const forbidden = () => {
-  // TODO:
-  // Return JSON:
-  //
-  // { error: 'forbidden' }
-  //
-  // HTTP status: 403
 
   return HttpResponse.json(
     { error: 'forbidden' },
@@ -339,15 +290,6 @@ const forbidden = () => {
 };
 
 const validationError = (fields: ValidationFields) => {
-  // TODO:
-  // Return a validation error containing:
-  //
-  // {
-  //   error: 'validation failed',
-  //   fields
-  // }
-  //
-  // HTTP status: 400
 
   return HttpResponse.json(
     { error: 'validation failed', fields },
@@ -358,12 +300,6 @@ const validationError = (fields: ValidationFields) => {
 const getParam = (
   param: string | readonly string[] | undefined,
 ): string => {
-  // TODO:
-  // MSW route params may contain different value types.
-  //
-  // Convert the given route parameter into a string.
-  //
-  // Return an empty string when no valid value exists.
   if (!param) {
     return '';
   };
@@ -381,20 +317,7 @@ export const handlers = [
 
   // POST /auth/register
   http.post(`${BASE_URL}/auth/register`, async ({ request }) => {
-    // TODO:
-    //
-    // 1. Read RegisterRequest from request body.
-    // 2. Trim name and email.
-    // 3. Validate name, email and password.
-    // 4. Return validation errors for missing fields.
-    // 5. Check whether email is already registered.
-    // 6. Email comparison should be case-insensitive.
-    // 7. Create a new User.
-    // 8. Add the user to db.users.
-    // 9. Generate authentication token.
-    // 10. Return token + PublicUser.
-    //
-    // Success HTTP status: 201.
+
     const body = (await request.json().catch(() => ({}))) as RegisterRequest;
     const name = body.name?.trim() || '';
     const email = body.email?.trim() || '';
@@ -433,14 +356,6 @@ export const handlers = [
 
   // POST /auth/login
   http.post(`${BASE_URL}/auth/login`, async ({ request }) => {
-    // TODO:
-    //
-    // 1. Read LoginRequest from body.
-    // 2. Find user by email and password.
-    // 3. Email comparison should be case-insensitive.
-    // 4. Return 401 for invalid credentials.
-    // 5. Generate authentication token.
-    // 6. Return token + PublicUser.
 
     const body = (await request.json().catch(() => ({}))) as LoginRequest;
     const email = body.email?.trim() || '';
@@ -462,21 +377,13 @@ export const handlers = [
 
   // GET /auth/me
   http.get(`${BASE_URL}/auth/me`, ({ request }) => {
-    // TODO:
-    //
-    // 1. Get authenticated user from request.
-    // 2. Return 401 when authentication is invalid.
-    // 3. Return PublicUser.
-    //
-    // IMPORTANT:
-    // Password must not be returned.
 
-      const user = getUser(request);
-      if(!user) {
-        return unauthorized();
-      }
-      return HttpResponse.json({ user: getPublicUser(user) });
-    }),
+    const user = getUser(request);
+    if (!user) {
+      return unauthorized();
+    }
+    return HttpResponse.json(getPublicUser(user));
+  }),
 
   // ───────────────────────────────────────────────────────────────────────────
   // PROJECTS
@@ -484,116 +391,107 @@ export const handlers = [
 
   // GET /projects
   http.get(`${BASE_URL}/projects`, ({ request }) => {
-    // TODO:
-    //
-    // 1. Authenticate the request.
-    // 2. Return 401 if necessary.
-    // 3. Get projects belonging to the current user.
-    // 4. Calculate task_count for each project.
-    // 5. Calculate done_count for each project.
-    // 6. Return:
-    //
-    // {
-    //   projects: [...]
-    // }
 
-    void request;
-
-    return HttpResponse.json(
-      { error: 'TODO: Implement fetch projects' },
-      { status: 501 },
-    );
+    const user = getUser(request);
+    if (!user) {
+      return unauthorized();
+    }
+    const userProjects = db.projects
+      .filter((project) => project.owner_id === user.id)
+      .map((project) => {
+        const projectTasks = db.tasks.filter((task) => task.project_id === project.id);
+        const doneTasks = projectTasks.filter((task) => task.status === 'done');
+        return {
+          ...project,
+          task_count: projectTasks.length,
+          done_count: doneTasks.length,
+        };
+      });
+    return HttpResponse.json({ projects: userProjects });
   }),
 
   // POST /projects
   http.post(`${BASE_URL}/projects`, async ({ request }) => {
-    // TODO:
-    //
-    // 1. Authenticate user.
-    // 2. Read CreateProjectRequest.
-    // 3. Validate project name.
-    // 4. Trim name and description.
-    // 5. Create Project.
-    // 6. Set owner_id to current user's ID.
-    // 7. Set created_at.
-    // 8. Add project to db.projects.
-    // 9. Return created project.
-    //
-    // Success HTTP status: 201.
 
-    void request;
+    const user = getUser(request);
+    if (!user) { return unauthorized(); }
+    const body = (await request.json().catch(() => ({}))) as CreateProjectRequest & { color?: string };
+    const name = body.name?.trim() || '';
+    const description = body.description?.trim() || '';
 
-    return HttpResponse.json(
-      { error: 'TODO: Implement create project' },
-      { status: 501 },
-    );
+    if (!name) {
+      return validationError({ name: 'Project name is required' });
+    }
+
+    const newProject: Project & { color?: string; task_count?: number; done_count?: number } = {
+      id: createId(),
+      name,
+      description,
+      owner_id: user.id,
+      created_at: getCurrentDate(),
+      ...(body.color ? { color: body.color } : {}),
+      task_count: 0,
+      done_count: 0,
+    };
+    db.projects.push(newProject);
+    return HttpResponse.json(newProject, { status: 201 });
   }),
 
   // GET /projects/:id
   http.get(`${BASE_URL}/projects/:id`, ({ request, params }) => {
-    // TODO:
-    //
-    // 1. Authenticate user.
-    // 2. Extract project ID from params.
-    // 3. Find project.
-    // 4. Return 404 when project doesn't exist.
-    // 5. Verify current user owns the project.
-    // 6. Return 403 when access isn't allowed.
-    // 7. Get tasks belonging to this project.
-    // 8. Return project including tasks.
 
-    void request;
-    void params;
+    const user = getUser(request);
+    if (!user) return unauthorized();
 
-    return HttpResponse.json(
-      { error: 'TODO: Implement fetch project' },
-      { status: 501 },
-    );
+    const projectId = getParam(params.id);
+    const project = db.projects.find((p) => p.id === projectId);
+    if (!project) return notFound();
+    if (project.owner_id !== user.id) return forbidden();
+
+    const tasks = db.tasks.filter((task) => task.project_id === project.id);
+    return HttpResponse.json({ ...project, tasks });
   }),
 
   // PATCH /projects/:id
   http.patch(`${BASE_URL}/projects/:id`, async ({ request, params }) => {
-    // TODO:
-    //
-    // 1. Authenticate user.
-    // 2. Find project by ID.
-    // 3. Handle 404.
-    // 4. Check ownership.
-    // 5. Handle 403.
-    // 6. Read UpdateProjectRequest.
-    // 7. Update only provided fields.
-    // 8. Validate project name when supplied.
-    // 9. Return updated project.
 
-    void request;
-    void params;
-
-    return HttpResponse.json(
-      { error: 'TODO: Implement update project' },
-      { status: 501 },
-    );
+    const user = getUser(request);
+    if (!user) return unauthorized();
+    const projectId = getParam(params.id);
+    const project = db.projects.find((p) => p.id === projectId);
+    if (!project) return notFound();
+    if (project.owner_id !== user.id) return forbidden();
+    const body = (await request.json().catch(() => ({}))) as UpdateProjectRequest & { color?: string };
+    if (body.name !== undefined) {
+      const name = body.name.trim();
+      if (!name) {
+        return validationError({ name: 'Project name is required' });
+      }
+      project.name = name;
+    }
+    if (body.description !== undefined) {
+      project.description = body.description.trim();
+    }
+    if (body.color !== undefined) {
+      (project as Project & { color?: string }).color = body.color;
+    }
+    return HttpResponse.json(project);
   }),
 
   // DELETE /projects/:id
   http.delete(`${BASE_URL}/projects/:id`, ({ request, params }) => {
-    // TODO:
-    //
-    // 1. Authenticate user.
-    // 2. Find project.
-    // 3. Handle 404.
-    // 4. Check ownership.
-    // 5. Handle 403.
-    // 6. Delete project.
-    // 7. Delete all tasks belonging to that project.
-    // 8. Return HTTP 204 No Content.
 
-    void request;
-    void params;
+    const user = getUser(request);
+    if (!user) return unauthorized();
 
-    return HttpResponse.json(
-      { error: 'TODO: Implement delete project' },
-      { status: 501 },
-    );
+    const projectId = getParam(params.id);
+    const project = db.projects.find((p) => p.id === projectId);
+    if (!project) return notFound();
+    if (project.owner_id !== user.id) return forbidden();
+
+    db.projects.splice(db.projects.indexOf(project), 1);
+    db.tasks = db.tasks.filter((task) => task.project_id !== projectId);
+    return new HttpResponse(null, { status: 204 });
   }),
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -602,129 +500,123 @@ export const handlers = [
 
   // GET /projects/:id/tasks
   http.get(`${BASE_URL}/projects/:id/tasks`, ({ request, params }) => {
-    // TODO:
-    //
-    // 1. Authenticate user.
-    // 2. Find project.
-    // 3. Handle 404.
-    // 4. Check project ownership.
-    // 5. Handle 403.
-    // 6. Read query parameters.
-    //
-    // Supported filters:
-    // - status
-    // - priority
-    // - assignee
-    // - search
-    //
-    // 7. Get tasks belonging to the project.
-    // 8. Apply provided filters.
-    // 9. Search should check title and description.
-    // 10. Search should be case-insensitive.
-    // 11. Return:
-    //
-    // {
-    //   tasks: [...]
-    // }
 
-    void request;
-    void params;
+    const user = getUser(request);
+    if (!user) return unauthorized();
+    const projectId = getParam(params.id);
+    const project = db.projects.find((p) => p.id === projectId);
+    if (!project) return notFound();
+    if (project.owner_id !== user.id) return forbidden();
 
-    return HttpResponse.json(
-      { error: 'TODO: Implement fetch tasks' },
-      { status: 501 },
-    );
+    const url = new URL(request.url);
+    const statusFilter = url.searchParams.get('status');
+    const priorityFilter = url.searchParams.get('priority');
+    const assigneeFilter = url.searchParams.get('assignee');
+    const searchFilter = url.searchParams.get('search')?.trim().toLowerCase();
+
+    let tasks = db.tasks.filter((task) => task.project_id === project.id);
+    if (statusFilter) {
+      tasks = tasks.filter((task) => task.status === statusFilter);
+    }
+    if (priorityFilter) {
+      tasks = tasks.filter((task) => task.priority === priorityFilter);
+    }
+    if (assigneeFilter) {
+      tasks = tasks.filter((task) => task.assignee_id === assigneeFilter);
+    }
+    if (searchFilter) {
+      tasks = tasks.filter(
+        (task) =>
+          task.title.toLowerCase().includes(searchFilter) ||
+          task.description.toLowerCase().includes(searchFilter),
+      );
+    }
+    return HttpResponse.json({ tasks });
   }),
 
   // POST /projects/:id/tasks
   http.post(
     `${BASE_URL}/projects/:id/tasks`,
     async ({ request, params }) => {
-      // TODO:
-      //
-      // 1. Authenticate user.
-      // 2. Find project.
-      // 3. Handle 404.
-      // 4. Check project ownership.
-      // 5. Handle 403.
-      // 6. Read CreateTaskRequest.
-      // 7. Validate title.
-      // 8. Create task.
-      //
-      // Defaults:
-      // status   -> todo
-      // priority -> medium
-      //
-      // 9. Generate created_at.
-      // 10. Generate updated_at.
-      // 11. Add task to db.tasks.
-      // 12. Return created task.
-      //
-      // Success HTTP status: 201.
 
-      void request;
-      void params;
-
-      return HttpResponse.json(
-        { error: 'TODO: Implement create task' },
-        { status: 501 },
-      );
+      const user = getUser(request);
+      if (!user) return unauthorized();
+      const projectId = getParam(params.id);
+      const project = db.projects.find((p) => p.id === projectId);
+      if (!project) return notFound();
+      if (project.owner_id !== user.id) return forbidden();
+      const body = (await request.json().catch(() => ({}))) as CreateTaskRequest;
+      const title = body.title?.trim() || '';
+      if (!title) {
+        return validationError({ title: 'Task title is required' });
+      }
+      const now = getCurrentDate();
+      const newTask: TaskRecord = {
+        id: createId(),
+        project_id: project.id,
+        title,
+        description: body.description?.trim() || '',
+        status: body.status || 'todo',
+        priority: body.priority || 'medium',
+        assignee_id: body.assignee_id || null,
+        due_date: body.due_date || null,
+        created_at: now,
+        updated_at: now,
+      };
+      db.tasks.push(newTask);
+      return HttpResponse.json(newTask, { status: 201 });
     },
   ),
 
   // PATCH /tasks/:id
   http.patch(`${BASE_URL}/tasks/:id`, async ({ request, params }) => {
-    // TODO:
-    //
-    // 1. Authenticate user.
-    // 2. Find task.
-    // 3. Handle 404.
-    // 4. Find parent project.
-    // 5. Verify project ownership.
-    // 6. Handle 403.
-    // 7. Read UpdateTaskRequest.
-    // 8. Update only provided properties.
-    //
-    // Supported fields:
-    // - title
-    // - description
-    // - status
-    // - priority
-    // - assignee_id
-    // - due_date
-    //
-    // 9. Do not allow an empty title.
-    // 10. Update updated_at.
-    // 11. Return updated task.
 
-    void request;
-    void params;
-
-    return HttpResponse.json(
-      { error: 'TODO: Implement update task' },
-      { status: 501 },
-    );
+    const user = getUser(request);
+    if (!user) return unauthorized();
+    const taskId = getParam(params.id);
+    const task = db.tasks.find((t) => t.id === taskId);
+    if (!task) return notFound();
+    const project = db.projects.find((p) => p.id === task.project_id);
+    if (!project || project.owner_id !== user.id) return forbidden();
+    const body = (await request.json().catch(() => ({}))) as UpdateTaskRequest;
+    if (body.title !== undefined) {
+      const title = body.title.trim();
+      if (!title) {
+        return validationError({ title: 'Task title is required' });
+      }
+      task.title = title;
+    }
+    if (body.description !== undefined) {
+      task.description = body.description.trim();
+    }
+    if (body.status !== undefined) {
+      task.status = body.status;
+    }
+    if (body.priority !== undefined) {
+      task.priority = body.priority;
+    }
+    if (body.assignee_id !== undefined) {
+      task.assignee_id = body.assignee_id;
+    }
+    if (body.due_date !== undefined) {
+      task.due_date = body.due_date;
+    }
+    task.updated_at = getCurrentDate();
+    return HttpResponse.json(task);
   }),
 
   // DELETE /tasks/:id
   http.delete(`${BASE_URL}/tasks/:id`, ({ request, params }) => {
-    // TODO:
-    //
-    // 1. Authenticate user.
-    // 2. Find task.
-    // 3. Handle 404.
-    // 4. Find parent project.
-    // 5. Check project ownership.
-    // 6. Handle 403.
-    // 7. Delete task from db.tasks.
-    // 8. Return HTTP 204 No Content.
 
-    void request;
-    void params;
-
-    return HttpResponse.json(
-      { error: 'TODO: Implement delete task' },
-      { status: 501 },
-    );
+    const user = getUser(request);
+    if (!user) return unauthorized();
+    const taskId = getParam(params.id);
+    const taskIndex = db.tasks.findIndex((t) => t.id === taskId);
+    if (taskIndex === -1) return notFound();
+    const task = db.tasks[taskIndex];
+    const project = db.projects.find((p) => p.id === task.project_id);
+    if (!project || project.owner_id !== user.id) return forbidden();
+    db.tasks.splice(taskIndex, 1);
+    return new HttpResponse(null, { status: 204 });
   }),
 ];
