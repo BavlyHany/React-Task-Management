@@ -6,16 +6,16 @@ import {
   TaskPriority,
   TaskStatus,
   CreateTaskData,
-} from '../types';
+} from '../../types';
 import {
   fetchProject,
   fetchTasks,
   createTask,
   updateTask,
   deleteTask,
-} from '../api/api';
-import { TaskCard } from '../components/TaskCard';
-import { TaskFormModal } from '../components/TaskFormModal';
+} from '../../api/api';
+import { TaskCard } from '../../components/TaskCard/TaskCard';
+import { TaskFormModal } from '../../components/TaskFormModal/TaskFormModal';
 import './ProjectBoardPage.scss';
 
 const COLUMNS: { key: TaskStatus; label: string }[] = [

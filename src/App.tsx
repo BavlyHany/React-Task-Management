@@ -2,13 +2,13 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
-import { ProtectedRoute, PublicRoute } from './components/ProtectedRoute';
-import { Layout } from './components/Layout';
-import { LoginPage } from './pages/LoginPage';
-import { RegisterPage } from './pages/RegisterPage';
-import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { ProjectBoardPage } from './pages/ProjectBoardPage';
+import { ProtectedRoute, PublicRoute } from './components/ProtectedRoute/ProtectedRoute';
+import { Layout } from './components/Layout/Layout';
+import { LoginPage } from './pages/Auth/LoginPage';
+import { RegisterPage } from './pages/Auth/RegisterPage';
+import { ForgotPasswordPage } from './pages/Auth/ForgotPasswordPage';
+import { DashboardPage } from './pages/Dashboard/DashboardPage';
+import { ProjectBoardPage } from './pages/ProjectBoard/ProjectBoardPage';
 
 const App: React.FC = () => {
   return (

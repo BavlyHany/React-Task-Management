@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Task, CreateTaskData, TaskPriority, TaskStatus } from '../types';
-import { Modal } from './Modal';
+import { Task, CreateTaskData, TaskPriority, TaskStatus } from '../../types';
+import { Modal } from './../Modal/Modal';
 import './TaskFormModal.scss';
 
 interface TaskFormModalProps {

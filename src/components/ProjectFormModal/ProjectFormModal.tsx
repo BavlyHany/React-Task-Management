@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Project, CreateProjectData } from '../types';
-import { Modal } from './Modal';
+import { Project, CreateProjectData } from '../../types';
+import { Modal } from './../Modal/Modal';
 import './ProjectFormModal.scss';
 
 const PROJECT_COLORS = [

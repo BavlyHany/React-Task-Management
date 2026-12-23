@@ -1,13 +1,13 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Project, CreateProjectData } from '../types';
+import { Project, CreateProjectData } from '../../types';
 import {
   fetchProjects,
   createProject,
   updateProject,
   deleteProject,
-} from '../api/api';
-import { ProjectFormModal } from '../components/ProjectFormModal';
+} from '../../api/api';
+import { ProjectFormModal } from '../../components/ProjectFormModal/ProjectFormModal';
 import './DashboardPage.scss';
 
 export const DashboardPage: React.FC = () => {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Task, TaskStatus } from '../types';
+import { Task, TaskStatus } from '../../types';
 import './TaskCard.scss';
 
 interface TaskCardProps {
