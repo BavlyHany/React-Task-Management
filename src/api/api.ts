@@ -28,57 +28,6 @@ const BASE_URL = 'http://localhost:4000';
 // ─────────────────────────────────────────────────────────────────────────────
 //
 // Create proper TypeScript interfaces/types for:
-//
-// User
-// - id
-// - name
-// - email
-//
-// AuthResponse
-// - token
-// - user
-//
-// RegisterData
-// - name
-// - email
-// - password
-//
-// LoginData
-// - email
-// - password
-//
-// Project
-// - id
-// - name
-// - description
-//
-// CreateProjectData
-//
-// UpdateProjectData
-//
-// Task
-// - id
-// - projectId
-// - title
-// - description
-// - status
-// - priority
-// - assignee
-// - dueDate
-//
-// CreateTaskData
-//
-// UpdateTaskData
-//
-// TaskFilters
-// - status
-// - priority
-// - assignee
-// - search
-//
-// IMPORTANT:
-// After creating these types, replace the temporary "unknown" types below
-// with your proper TypeScript types.
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TODO 2: Authentication token
@@ -86,8 +35,7 @@ const BASE_URL = 'http://localhost:4000';
 const TOKEN_KEY = 'tf_token';
 const USER_KEY = 'tf_user';
 const getToken = (): string | null => {
-  // TODO:
-  // Read "tf_token" from localStorage.
+
   return localStorage.getItem(TOKEN_KEY);
 };
 
@@ -103,11 +51,6 @@ const saveSession = (token: string, user: User): void => {
 // TODO:
 // Replace "string" with a proper HttpMethod type.
 //
-// Only allow:
-// GET
-// POST
-// PATCH
-// DELETE
 
 const request = async <T>(
   method: HttpMethod,
@@ -117,21 +60,14 @@ const request = async <T>(
 ): Promise<T> => {
   // TODO:
   // 1. Create the HTTP headers.
-  //
-  // Content-Type should be:
-  // application/json
+
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   };
 
   // TODO:
   // 2. If auth === true:
-  // - Get the token using getToken()
-  // - Throw an Error if the token doesn't exist
-  // - Add the Authorization header
-  //
-  // Expected format:
-  // Bearer <token>
+
   if (auth) {
     const token = getToken();
     if (!token) {
@@ -142,13 +78,7 @@ const request = async <T>(
 
   // TODO:
   // 3. Send the request using fetch().
-  //
-  // Use:
-  // - BASE_URL
-  // - path
-  // - method
-  // - headers
-  // - body
+
   const response = await fetch(`${BASE_URL}${path}`, {
     method,
     headers,
@@ -167,15 +97,7 @@ const request = async <T>(
 
   // TODO:
   // 6. Handle unsuccessful HTTP responses.
-  //
-  // Example API validation error:
-  //
-  // {
-  //   error: "validation failed",
-  //   fields: {
-  //     email: "already taken"
-  //   }
-  // }
+
   if (!response.ok) {
     if (data?.fields) {
       const fieldErrors = Object.values(data.fields)[0] as string;
@@ -187,7 +109,6 @@ const request = async <T>(
   // TODO:
   // 7. Return the successful response.
   return data as T;
-  // throw new Error('TODO: Implement request()');
 };
 
 
@@ -198,10 +119,6 @@ const request = async <T>(
 // TODO:
 // Create reusable helper functions for:
 //
-// get<T>()
-// post<T>()
-// patch<T>()
-// del<T>()
 
 const get = <T>(path: string, auth = true): Promise<T> => {
   return request<T>('GET', path, undefined, auth);
@@ -229,19 +146,10 @@ export const registerUser = async (
   // TODO:
   // Replace "unknown" with your RegisterData and AuthResponse types.
   //
-  // POST /auth/register
-  //
-  // Authentication is NOT required.
-  //
-  // After successful registration:
-  // - Save the token
-  // - Save the user
-  // - Return the response
   const response = await post<AuthResponse>('/auth/register', data, false);
   saveSession(response.token, response.user);
   return response;
 
-  // throw new Error('TODO: Implement registerUser()');
 };
 
 
@@ -250,34 +158,18 @@ export const loginUser = async (
 ): Promise<AuthResponse> => {
   // TODO:
   // Replace "unknown" with the correct TypeScript types.
-  //
-  // POST /auth/login
-  //
-  // Authentication is NOT required.
-  //
-  // After success:
-  // - Save token
-  // - Save user
-  // - Return response
 
   const response = await post<AuthResponse>('/auth/login', data, false);
   saveSession(response.token, response.user);
   return response;
 
-  // throw new Error('TODO: Implement loginUser()');
 };
 
 
 export const getMe = (): User | null => {
   // TODO:
   // Replace "unknown" with the proper return type.
-  //
-  // Read "tf_user" from localStorage.
-  // Parse the JSON safely.
-  //
-  // Return null when:
-  // - no user exists
-  // - stored JSON is invalid
+
   try {
     const userJson = localStorage.getItem(USER_KEY);
     if (!userJson) return null;
@@ -292,7 +184,6 @@ export const isAuthenticated = (): boolean => {
   // The user is authenticated only when
   // both token and user exist.
   return Boolean(getToken() && getMe());
-  // return false;
 };
 
 
@@ -305,14 +196,6 @@ export const logout = (): void => {
   localStorage.removeItem(USER_KEY);
 };
 
-
-// TODO:
-// Create a private saveSession() helper.
-//
-// It should save:
-// - token as "tf_token"
-// - user as "tf_user"
-
 // ─────────────────────────────────────────────────────────────────────────────
 // TODO 6: Projects API
 // ─────────────────────────────────────────────────────────────────────────────
@@ -320,16 +203,7 @@ export const logout = (): void => {
 export const fetchProjects = async (): Promise<Project[]> => {
   // TODO:
   // Replace "unknown[]" with the proper type.
-  //
-  // GET /projects
-  //
-  // Expected response:
-  //
-  // {
-  //   projects: [...]
-  // }
-  //
-  // Return ONLY the projects array.
+
   const response = await get<{ projects: Project[] }>('/projects');
   return response.projects;
 };
@@ -340,7 +214,6 @@ export const createProject = async (
 ): Promise<Project> => {
   // TODO:
   // Add correct TypeScript types.
-  //
   // POST /projects
   return post<Project>('/projects', data);
 };
@@ -384,16 +257,7 @@ export const fetchTasks = async (
 ): Promise<Task[]> => {
   // TODO:
   // Replace temporary types with your Task and TaskFilters types.
-  //
-  // GET /projects/:projectId/tasks
-  //
-  // Build the query string using URLSearchParams.
-  //
-  // Example:
-  //
-  // /projects/proj-001/tasks?status=todo&priority=high
-  //
-  // Do NOT add undefined filter values.
+
   const params = new URLSearchParams();
   Object.entries(filters).forEach(([key, value]) => {
     if (value !== undefined && value !== '') {
@@ -414,8 +278,8 @@ export const createTask = async (
 ): Promise<Task> => {
   // TODO:
   // POST /projects/:projectId/tasks
-  //
   // Replace the temporary types.
+
   return post<Task>(`/projects/${projectId}/tasks`, data);
 };
 
@@ -426,8 +290,8 @@ export const updateTask = async (
 ): Promise<Task> => {
   // TODO:
   // PATCH /tasks/:taskId
-  //
   // Replace the temporary types.
+
   return patch<Task>(`/tasks/${taskId}`, data);
 };
 
@@ -437,5 +301,6 @@ export const deleteTask = async (
 ): Promise<void> => {
   // TODO:
   // DELETE /tasks/:taskId
+  
   return del<void>(`/tasks/${taskId}`);
 };
